@@ -6,8 +6,8 @@ import "./globals.css";
 const heebo = Heebo({ subsets: ["hebrew", "latin"], display: "swap" });
 
 export const metadata: Metadata = {
-  title: "בדיקת טכניקה ממאמן, בהתאם לפציעה שלך",
-  description: "מצלמים סט אחד, כותבים מה כואב, ומקבלים משוב ממאמן תוך 24 שעות.",
+  title: "להתקדם בלי להחמיר את הפציעה",
+  description: "מאמן בודק את הטכניקה שלך משלוש זוויות, בהתאם לפציעה, ואומר לך מה לשנות בסט הבא ואם להעלות משקל.",
   robots: { index: false, follow: false },
 };
 

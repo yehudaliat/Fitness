@@ -1,11 +1,15 @@
 :root {
   --bg: #ffffff;
-  --surface: #f6f7f6;
-  --text: #1c1f1e;
-  --muted: #5b6360;
-  --border: #e1e4e2;
-  --accent: #1f6f5c;       /* צבע המבטא היחיד */
-  --accent-soft: #e8f2ef;
+  /* טורקיז-כחול. כל צמדי הטקסט/רקע עומדים ב-WCAG AA (4.5:1 לפחות) */
+  --surface: #ECFEFF;      /* רקעים עדינים וכרטיסים */
+  --text: #1c1f1e;         /* 16.6:1 על לבן, 16.0:1 על #ECFEFF */
+  --muted: #5b6360;        /* 6.2:1 על לבן, 5.9:1 על #ECFEFF, 5.5:1 על #CFFAFE */
+  --border: #CFFAFE;       /* קווי הפרדה דקורטיביים */
+  --field-border: #6B8E99; /* מסגרות שדות: 3.5:1 מול לבן (WCAG 1.4.11) */
+  --accent: #0E7490;       /* צבע ראשי: לבן עליו 5.4:1, הוא עצמו על לבן 5.4:1 */
+  --accent-hover: #155E75; /* לבן עליו 7.3:1 */
+  --accent-soft: #CFFAFE;  /* תגיות ומספרי שלבים */
+  --accent-soft-text: #164E63; /* 8.1:1 על #CFFAFE */
   --error: #b3261e;
   --radius: 12px;
 }
@@ -35,14 +39,14 @@ p { margin: 0; }
 .steps li { display: flex; gap: 14px; align-items: flex-start; }
 .steps .num {
   flex: none; width: 32px; height: 32px; border-radius: 50%;
-  background: var(--accent-soft); color: var(--accent);
+  background: var(--accent-soft); color: var(--accent-soft-text);
   display: grid; place-items: center; font-weight: 700;
 }
 .steps .step-text { padding-top: 3px; }
 
 .free {
   margin-top: 28px; display: inline-block;
-  background: var(--accent-soft); color: var(--accent);
+  background: var(--accent-soft); color: var(--accent-soft-text);
   padding: 8px 14px; border-radius: 999px; font-weight: 600; font-size: 0.95rem;
 }
 
@@ -54,6 +58,7 @@ p { margin: 0; }
   font: inherit; font-weight: 700; font-size: 1.05rem; text-align: center; text-decoration: none;
   cursor: pointer;
 }
+.btn:hover:not(:disabled), .retry-btn:hover:not(:disabled) { background: var(--accent-hover); }
 .btn:disabled { opacity: 0.6; cursor: default; }
 .btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline: 3px solid var(--accent); outline-offset: 2px;
@@ -80,12 +85,12 @@ label, .label { font-weight: 600; }
 .hint { color: var(--muted); font-size: 0.9rem; }
 input[type="text"], select, textarea {
   width: 100%; padding: 13px 14px;
-  border: 1px solid var(--border); border-radius: 10px;
+  border: 1px solid var(--field-border); border-radius: 10px;
   background: #fff; color: var(--text); font: inherit; font-size: 16px; /* 16px מונע זום ב-iOS */
 }
 textarea { resize: vertical; min-height: 72px; }
 .file-box {
-  border: 1.5px dashed var(--border); border-radius: var(--radius);
+  border: 1.5px dashed var(--field-border); border-radius: var(--radius);
   padding: 18px; background: var(--surface);
 }
 .sr-only {
@@ -101,7 +106,7 @@ textarea { resize: vertical; min-height: 72px; }
 .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; }
 .check input { width: 22px; height: 22px; margin: 2px 0 0; flex: none; accent-color: var(--accent); }
 .error { color: var(--error); font-size: 0.95rem; }
-.progress { height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; margin-top: 12px; }
+.progress { height: 8px; background: var(--accent-soft); border-radius: 999px; overflow: hidden; margin-top: 12px; }
 .progress > span { display: block; height: 100%; background: var(--accent); transition: width .2s; }
 .progress-text { font-size: 0.9rem; color: var(--muted); margin-top: 6px; }
 
@@ -109,7 +114,7 @@ textarea { resize: vertical; min-height: 72px; }
 .done { padding: 72px 0; text-align: center; }
 .done .mark {
   width: 56px; height: 56px; margin: 0 auto 20px; border-radius: 50%;
-  background: var(--accent-soft); color: var(--accent);
+  background: var(--accent-soft); color: var(--accent-soft-text);
   display: grid; place-items: center; font-size: 28px; font-weight: 700;
 }
 
@@ -142,10 +147,12 @@ footer { border-top: 1px solid var(--border); padding: 28px 0 40px; color: var(-
 }
 
 .howto {
-  background: var(--accent-soft); border-radius: var(--radius);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
   padding: 16px 18px; margin: -4px 0 28px; line-height: 1.7;
 }
 .file-box.is-done { border-style: solid; border-color: var(--accent); }
+.file-btn:hover { background: var(--surface); border-color: var(--accent-hover); color: var(--accent-hover); }
+::placeholder { color: var(--muted); opacity: 1; }
 .file-btn.is-disabled { opacity: 0.5; cursor: default; }
 .progress-text.ok { color: var(--accent); font-weight: 600; }
 .retry-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
@@ -154,3 +161,4 @@ footer { border-top: 1px solid var(--border); padding: 28px 0 40px; color: var(-
   background: var(--accent); color: #fff; font: inherit; font-weight: 700;
 }
 .retry-btn:disabled { opacity: 0.6; cursor: default; }
+.range { white-space: nowrap; unicode-bidi: isolate; }

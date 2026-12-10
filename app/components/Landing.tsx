@@ -154,7 +154,7 @@ export default function Landing({ hasExample, poster }: Props) {
   const failedMessage = "אחד הסרטונים לא עלה. הסרטונים שכבר עלו נשמרו. לחצו \"נסה שוב\" ליד הסרטון שנכשל.";
 
   const validateFields = () => {
-    if (!exercise) return "בחרו תרגיל.";
+    if (!exercise) return "בחר/י תרגיל.";
     if (!pain.trim()) return "כתבו מה הפציעה או הכאב.";
     if (!name.trim()) return "כתבו את השם שלכם.";
     if (!isContactValid(contact)) return "השאירו מספר ווטסאפ או כתובת מייל תקינה.";
@@ -214,11 +214,14 @@ export default function Landing({ hasExample, poster }: Props) {
       <main className="wrap">
         {/* 1. אזור עליון */}
         <section>
-          <h1>לא רואים את עצמך מהצד? מאמן יבדוק את הטכניקה שלך, בהתאם לפציעה שלך</h1>
+          <h1>להתקדם בלי להחמיר את הפציעה</h1>
+          <p className="lead">
+            מאמן בודק את הטכניקה שלך משלוש זוויות, בהתאם לפציעה, ואומר לך מה לשנות בסט הבא ואם להעלות משקל.
+          </p>
           <ol className="steps">
-            <li><span className="num">1</span><span className="step-text">מצלמים סט אחד</span></li>
+            <li><span className="num">1</span><span className="step-text">מצלמים סט אחד מ-3 זוויות</span></li>
             <li><span className="num">2</span><span className="step-text">כותבים מה כואב</span></li>
-            <li><span className="num">3</span><span className="step-text">מקבלים משוב תוך 24 שעות</span></li>
+            <li><span className="num">3</span><span className="step-text">מקבלים תוך 24 שעות משוב והצעד הבא</span></li>
           </ol>
           <p className="free">הבדיקה הראשונה חינם</p>
           <a href="#send" className="btn" onClick={() => track("CTA Clicked")}>לשליחת סרטון</a>
@@ -253,7 +256,7 @@ export default function Landing({ hasExample, poster }: Props) {
               <p className="placeholder">[טקסט: הקשר בין מה שנראה לבין הכאב שתואר]</p>
             </div>
             <div>
-              <h3>מה לשנות בסט הבא</h3>
+              <h3>הצעד הבא: מה לשנות בסט הבא, ומשקל לאימון הבא (להישאר / להעלות / להוריד)</h3>
               {/* TODO: להחליף בטקסט המשוב האמיתי */}
               <p className="placeholder">[טקסט: שינוי אחד או שניים, ברורים ומעשיים]</p>
             </div>
@@ -264,8 +267,8 @@ export default function Landing({ hasExample, poster }: Props) {
         <section id="send">
           <h2>שליחת סרטון לבדיקה</h2>
           <div className="howto">
-            <strong>איך מצלמים:</strong> שלושה סרטונים קצרים של 3–5 חזרות כל אחד, מהצד, מלפנים ומאחור.
-            הטלפון יציב (על ספסל או מדף), במרחק 2–3 מטרים, וכל הגוף בפריים. המשקל הרגיל שלך.
+            <strong>איך מצלמים:</strong> שלושה סרטונים קצרים של <span className="range" dir="ltr">3–5</span> חזרות כל אחד, מהצד, מלפנים ומאחור.
+            הטלפון יציב (על ספסל או מדף), במרחק <span className="range" dir="ltr">2–3</span> מטרים, וכל הגוף בפריים. המשקל הרגיל שלך.
           </div>
           <form onSubmit={onSubmit} onFocusCapture={onFormFocus} noValidate>
             {ANGLES.map(({ key, label }) => {
@@ -312,8 +315,8 @@ export default function Landing({ hasExample, poster }: Props) {
 
             <div className="field">
               <label htmlFor="exercise">תרגיל</label>
-              <select id="exercise" value={exercise} onChange={(e) => setExercise(e.target.value)}>
-                <option value="" disabled>בחירה</option>
+              <select id="exercise" required aria-required="true" value={exercise} onChange={(e) => setExercise(e.target.value)}>
+                <option value="" disabled>בחר/י תרגיל</option>
                 {EXERCISES.map((x) => <option key={x} value={x}>{x}</option>)}
               </select>
             </div>
