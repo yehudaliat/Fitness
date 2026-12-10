@@ -218,6 +218,10 @@ export default function Landing({ hasExample, poster }: Props) {
           <p className="lead">
             מאמן בודק את הטכניקה שלך משלוש זוויות, בהתאם לפציעה, ואומר לך מה לשנות בסט הבא ואם להעלות משקל.
           </p>
+          <blockquote className="quote">
+            <p>"מה שרואים מהצד זה שונה לגמרי ממה שאתה רואה מהנקודה שלך."</p>
+            <footer>– מתאמן כוח</footer>
+          </blockquote>
           <ol className="steps">
             <li><span className="num">1</span><span className="step-text">מצלמים סט אחד מ-3 זוויות</span></li>
             <li><span className="num">2</span><span className="step-text">כותבים מה כואב</span></li>
@@ -269,6 +273,10 @@ export default function Landing({ hasExample, poster }: Props) {
           <div className="howto">
             <strong>איך מצלמים:</strong> שלושה סרטונים קצרים של <span className="range" dir="ltr">3–5</span> חזרות כל אחד, מהצד, מלפנים ומאחור.
             הטלפון יציב (על ספסל או מדף), במרחק <span className="range" dir="ltr">2–3</span> מטרים, וכל הגוף בפריים. המשקל הרגיל שלך.
+            <br />
+            לפני הסט, צלמו חזרה אחת ובדקו שרואים את כפות הרגליים ואת הראש.
+            <br />
+            פינה שקטה או שעה פחות עמוסה. הטלפון על ספסל, ואף אחד לא שם לב.
           </div>
           <form onSubmit={onSubmit} onFocusCapture={onFormFocus} noValidate>
             {ANGLES.map(({ key, label }) => {
@@ -355,6 +363,8 @@ export default function Landing({ hasExample, poster }: Props) {
             </label>
 
             {error && <p className="error" role="alert">{error}</p>}
+
+            <p className="hint privacy-note">הסרטונים והפרטים נמחקים אחרי הבדיקה.</p>
 
             <button type="submit" className="btn" disabled={sending || !allChosen} style={{ marginTop: 0 }}>
               {uploadingNow ? "מעלה את הסרטונים…" : sending ? "שולח…" : "שליחה לבדיקה"}
