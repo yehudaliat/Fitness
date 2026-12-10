@@ -1,5 +1,6 @@
 import { get, list } from "@vercel/blob";
 import type { Submission } from "@/lib/types";
+import { ANGLES } from "@/lib/exercises";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "הגשות", robots: { index: false, follow: false } };
@@ -32,6 +33,14 @@ const mb = (b: number | null) => (b ? `${(b / 1024 / 1024).toFixed(1)}MB` : "");
 
 const videoLink = (p: string) => `/api/admin/video?p=${encodeURIComponent(p)}`;
 
+/** הסרטונים של הגשה: שלוש זוויות, או סרטון יחיד בהגשות ישנות */
+const videosOf = (s: Submission) =>
+  s.videos
+    ? ANGLES.map(({ key, label }) => ({ label, ...s.videos[key] }))
+    : s.videoPathname
+      ? [{ label: "סרטון", pathname: s.videoPathname, size: s.videoSize ?? null }]
+      : [];
+
 export default async function AdminPage() {
   const [subBlobs, videoBlobs] = await Promise.all([listAll("submissions/"), listAll("videos/")]);
   const subs = (await Promise.all(subBlobs.map((b) => readSubmission(b.pathname))))
@@ -39,7 +48,7 @@ export default async function AdminPage() {
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   // סרטונים שהועלו אבל הטופס לא נשלח
-  const used = new Set(subs.map((s) => s.videoPathname));
+  const used = new Set(subs.flatMap((s) => videosOf(s).map((v) => v.pathname)));
   const orphans = videoBlobs
     .filter((v) => !used.has(v.pathname))
     .sort((a, b) => +new Date(b.uploadedAt) - +new Date(a.uploadedAt));
@@ -57,7 +66,7 @@ export default async function AdminPage() {
         <table>
           <thead>
             <tr>
-              <th>מועד</th><th>r</th><th>שם</th><th>קשר</th><th>תרגיל</th><th>מה כואב ומתי</th><th>סרטון</th>
+              <th>מועד</th><th>r</th><th>שם</th><th>קשר</th><th>תרגיל</th><th>פציעה / כאב</th><th>סרטונים</th>
             </tr>
           </thead>
           <tbody>
@@ -68,10 +77,14 @@ export default async function AdminPage() {
                 <td data-label="שם">{s.name}</td>
                 <td data-label="קשר" dir="ltr" style={{ textAlign: "right" }}>{s.contact}</td>
                 <td data-label="תרגיל">{s.exercise}</td>
-                <td data-label="מה כואב" className="pain">{s.pain}</td>
-                <td data-label="סרטון">
-                  <a href={videoLink(s.videoPathname)} target="_blank" rel="noreferrer">צפייה</a>{" "}
-                  <span className="hint">{mb(s.videoSize)}</span>
+                <td data-label="פציעה / כאב" className="pain">{s.pain}</td>
+                <td data-label="סרטונים">
+                  {videosOf(s).map((v) => (
+                    <div key={v.pathname} style={{ whiteSpace: "nowrap" }}>
+                      <a href={videoLink(v.pathname)} target="_blank" rel="noreferrer">{v.label}</a>{" "}
+                      <span className="hint">{mb(v.size)}</span>
+                    </div>
+                  ))}
                 </td>
               </tr>
             ))}

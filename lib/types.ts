@@ -1,11 +1,17 @@
+import type { Angle } from "./exercises";
+
+export type SubmissionVideo = { pathname: string; size: number | null };
+
 export type Submission = {
   id: string;
   createdAt: string;
   r: string;
-  videoPathname: string;
-  videoSize: number | null;
+  videos: Record<Angle, SubmissionVideo>;
   exercise: string;
   pain: string;
   name: string;
   contact: string;
+  /** הגשות ישנות, מלפני שהיו שלוש זוויות */
+  videoPathname?: string;
+  videoSize?: number | null;
 };

@@ -2,6 +2,7 @@
 
 import mixpanel from "mixpanel-browser";
 import { getRef } from "./ref";
+import type { Angle } from "./exercises";
 
 // הטוקן מגיע רק ממשתנה סביבה. בלעדיו לא נשלח כלום.
 const TOKEN = process.env.NEXT_PUBLIC_MIXPANEL_TOKEN;
@@ -36,9 +37,9 @@ type Events = {
   "Example Opened": Record<string, never>;
   "CTA Clicked": Record<string, never>;
   "Form Started": Record<string, never>;
-  "Video Selected": { file_size_mb: number; file_type: string };
-  "Upload Started": { exercise: string };
-  "Upload Failed": { error: string; file_size_mb: number };
+  "Video Selected": { file_size_mb: number; file_type: string; angle: Angle };
+  "Upload Started": { exercise: string; angle: Angle };
+  "Upload Failed": { error: string; file_size_mb: number; angle: Angle };
   "Form Submitted": { exercise: string; has_pain_text: boolean };
 };
 

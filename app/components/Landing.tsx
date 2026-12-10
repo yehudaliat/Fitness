@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { upload } from "@vercel/blob/client";
 import { getRef } from "@/lib/ref";
 import { initAnalytics, toMb, track } from "@/lib/analytics";
-import { EXERCISES, MAX_VIDEO_BYTES } from "@/lib/exercises";
+import { ANGLES, EXERCISES, MAX_VIDEO_BYTES, type Angle } from "@/lib/exercises";
 
 const FORM_STARTED_KEY = "mp_form_started";
 
@@ -23,19 +23,34 @@ function isContactValid(v: string) {
 
 type Props = { hasExample: boolean; poster?: string };
 
+type Slot = {
+  file: File | null;
+  status: "idle" | "uploading" | "done" | "error";
+  pct: number;
+  pathname?: string;
+  fileError?: string;
+};
+
+const emptySlot: Slot = { file: null, status: "idle", pct: 0 };
+const initialSlots = (): Record<Angle, Slot> => ({ side: { ...emptySlot }, front: { ...emptySlot }, back: { ...emptySlot } });
+
 export default function Landing({ hasExample, poster }: Props) {
   const exampleTracked = useRef(false);
   const formStarted = useRef(false);
 
-  const [file, setFile] = useState<File | null>(null);
-  const [fileError, setFileError] = useState("");
+  const [slots, setSlots] = useState<Record<Angle, Slot>>(initialSlots);
+  // עותק מסונכרן, כדי שהפונקציות האסינכרוניות יראו את המצב העדכני
+  const slotsRef = useRef(slots);
+  const setSlot = (angle: Angle, patch: Partial<Slot>) => {
+    slotsRef.current = { ...slotsRef.current, [angle]: { ...slotsRef.current[angle], ...patch } };
+    setSlots(slotsRef.current);
+  };
   const [exercise, setExercise] = useState("");
   const [pain, setPain] = useState("");
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState("");
-  const [progress, setProgress] = useState<number | null>(null);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
 
@@ -62,75 +77,69 @@ export default function Landing({ hasExample, poster }: Props) {
     track("Example Opened");
   };
 
-  const onFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const onFile = (angle: Angle) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setError("");
-    setFileError("");
     const f = e.target.files?.[0];
+    e.target.value = ""; // מאפשר לבחור שוב את אותו קובץ
     if (!f) return;
 
     const ext = f.name.split(".").pop()?.toLowerCase() ?? "";
-    track("Video Selected", { file_size_mb: toMb(f.size), file_type: f.type || ext || "unknown" });
+    track("Video Selected", { file_size_mb: toMb(f.size), file_type: f.type || ext || "unknown", angle });
 
     if (!videoContentType(f)) {
-      setFile(null);
-      setFileError("אפשר להעלות רק סרטון בפורמט MP4 או MOV.");
-      return;
+      return setSlot(angle, { ...emptySlot, fileError: "אפשר להעלות רק סרטון בפורמט MP4 או MOV." });
     }
     if (f.size > MAX_VIDEO_BYTES) {
-      setFile(null);
-      setFileError("הסרטון גדול מ-100MB. נסו לצלם סט אחד בלבד, או לקצר את הסרטון.");
-      return;
+      return setSlot(angle, { ...emptySlot, fileError: "הסרטון גדול מ-100MB. צלמו 3–5 חזרות בלבד, או קצרו את הסרטון." });
     }
-    setFile(f);
+    // קובץ חדש מחליף את הקודם, גם אם הקודם כבר עלה
+    setSlot(angle, { ...emptySlot, file: f });
   };
 
-  const onSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
+  /** מעלה קובץ אחד ישירות ל-Blob. מחזיר true אם הצליח. */
+  const uploadOne = async (angle: Angle): Promise<boolean> => {
+    const f = slotsRef.current[angle].file;
+    if (!f) return false;
+    const contentType = videoContentType(f)!;
+    const ext = contentType === "video/mp4" ? "mp4" : "mov";
 
-    if (!file) return setError("צריך לבחור סרטון של סט אחד.");
-    if (!exercise) return setError("בחרו תרגיל.");
-    if (!pain.trim()) return setError("כתבו בקצרה מה כואב ומתי.");
-    if (!name.trim()) return setError("כתבו את השם שלכם.");
-    if (!isContactValid(contact)) return setError("השאירו מספר ווטסאפ או כתובת מייל תקינה.");
-    if (!consent) return setError("צריך לסמן את התיבה לפני השליחה.");
-
-    const contentType = videoContentType(file)!;
-    const r = getRef();
-    setSending(true);
-
-    // 1. העלאת הסרטון ישירות ל-Blob
-    let videoPathname: string;
-    track("Upload Started", { exercise });
-    setProgress(0);
+    track("Upload Started", { exercise, angle });
+    setSlot(angle, { status: "uploading", pct: 0 });
     try {
-      const ext = contentType === "video/mp4" ? "mp4" : "mov";
-      const blob = await upload(`videos/r${r}/${Date.now()}.${ext}`, file, {
+      const blob = await upload(`videos/r${getRef()}/${Date.now()}-${angle}.${ext}`, f, {
         access: "private",
         handleUploadUrl: "/api/upload",
         contentType,
-        multipart: file.size > 8 * 1024 * 1024,
-        onUploadProgress: ({ percentage }) => setProgress(Math.round(percentage)),
+        multipart: f.size > 8 * 1024 * 1024,
+        onUploadProgress: ({ percentage }) => {
+          if (slotsRef.current[angle].file === f) setSlot(angle, { pct: Math.round(percentage) });
+        },
       });
-      videoPathname = blob.pathname;
+      if (slotsRef.current[angle].file !== f) return false; // הקובץ הוחלף בינתיים
+      setSlot(angle, { status: "done", pct: 100, pathname: blob.pathname });
+      return true;
     } catch (err) {
       console.error(err);
       track("Upload Failed", {
         error: String((err as Error)?.message ?? err).slice(0, 200),
-        file_size_mb: toMb(file.size),
+        file_size_mb: toMb(f.size),
+        angle,
       });
-      setProgress(null);
-      setSending(false);
-      setError("העלאת הסרטון נכשלה. בדקו את החיבור ונסו שוב.");
-      return;
+      setSlot(angle, { status: "error" });
+      return false;
     }
+  };
 
-    // 2. שמירת ההגשה
+  const allDone = () => ANGLES.every(({ key }) => slotsRef.current[key].status === "done");
+
+  /** שומר את ההגשה, אחרי ששלושת הקבצים עלו */
+  const saveSubmission = async () => {
+    const videos = Object.fromEntries(ANGLES.map(({ key }) => [key, slotsRef.current[key].pathname]));
     try {
       const res = await fetch("/api/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ videoPathname, exercise, pain, name, contact, consent, r }),
+        body: JSON.stringify({ videos, exercise, pain, name, contact, consent, r: getRef() }),
       });
       if (!res.ok) throw new Error(await res.text());
       track("Form Submitted", { exercise, has_pain_text: pain.trim().length > 0 });
@@ -139,11 +148,53 @@ export default function Landing({ hasExample, poster }: Props) {
     } catch (err) {
       console.error(err);
       setError("משהו השתבש בשליחה. נסו שוב בעוד רגע.");
-    } finally {
-      setSending(false);
-      setProgress(null);
     }
   };
+
+  const failedMessage = "אחד הסרטונים לא עלה. הסרטונים שכבר עלו נשמרו. לחצו \"נסה שוב\" ליד הסרטון שנכשל.";
+
+  const validateFields = () => {
+    if (!exercise) return "בחרו תרגיל.";
+    if (!pain.trim()) return "כתבו מה הפציעה או הכאב.";
+    if (!name.trim()) return "כתבו את השם שלכם.";
+    if (!isContactValid(contact)) return "השאירו מספר ווטסאפ או כתובת מייל תקינה.";
+    if (!consent) return "צריך לסמן את התיבה לפני השליחה.";
+    return "";
+  };
+
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    if (!allChosen) return setError("צריך לבחור שלושה סרטונים: מהצד, מלפנים ומאחור.");
+    const msg = validateFields();
+    if (msg) return setError(msg);
+
+    setSending(true);
+    // אחד אחרי השני: בטלפון זה יציב יותר מהעלאה מקבילה. קבצים שכבר עלו מדולגים.
+    for (const { key } of ANGLES) {
+      if (slotsRef.current[key].status !== "done") await uploadOne(key);
+    }
+    if (allDone()) await saveSubmission();
+    else setError(failedMessage);
+    setSending(false);
+  };
+
+  const retry = async (angle: Angle) => {
+    setError("");
+    setSending(true);
+    const ok = await uploadOne(angle);
+    if (ok && allDone()) {
+      const msg = validateFields();
+      if (msg) setError(msg);
+      else await saveSubmission();
+    } else if (!ok) {
+      setError(failedMessage);
+    }
+    setSending(false);
+  };
+
+  const allChosen = ANGLES.every(({ key }) => !!slots[key].file);
+  const uploadingNow = ANGLES.some(({ key }) => slots[key].status === "uploading");
 
   if (sent) {
     return (
@@ -212,27 +263,52 @@ export default function Landing({ hasExample, poster }: Props) {
         {/* 3. טופס */}
         <section id="send">
           <h2>שליחת סרטון לבדיקה</h2>
+          <div className="howto">
+            <strong>איך מצלמים:</strong> שלושה סרטונים קצרים של 3–5 חזרות כל אחד, מהצד, מלפנים ומאחור.
+            הטלפון יציב (על ספסל או מדף), במרחק 2–3 מטרים, וכל הגוף בפריים. המשקל הרגיל שלך.
+          </div>
           <form onSubmit={onSubmit} onFocusCapture={onFormFocus} noValidate>
-            <div className="field">
-              <span className="label">סרטון של סט אחד</span>
-              <div className="file-box">
-                <input
-                  id="video"
-                  className="sr-only rr-ignore"
-                  type="file"
-                  accept="video/mp4,video/quicktime,.mp4,.mov"
-                  onChange={onFile}
-                  disabled={sending}
-                />
-                <label htmlFor="video" className="file-btn">
-                  {file ? "החלפת סרטון" : "בחירת סרטון"}
-                </label>
-                {/* mp-block / rr-ignore: שם הקובץ לא נכנס להקלטת המסך */}
-                {file && <p className="file-name mp-block">{file.name} · {toMb(file.size)}MB</p>}
-                {fileError && <p className="error" role="alert">{fileError}</p>}
-              </div>
-              <p className="hint">מצלמת הטלפון, MP4 או MOV, עד 100MB. צלמו מהצד, שכל הגוף ייכנס לפריים.</p>
-            </div>
+            {ANGLES.map(({ key, label }) => {
+              const slot = slots[key];
+              const id = `video-${key}`;
+              return (
+                <div className="field" key={key}>
+                  <span className="label">סרטון {label}</span>
+                  <div className={`file-box${slot.status === "done" ? " is-done" : ""}`}>
+                    <input
+                      id={id}
+                      className="sr-only rr-ignore"
+                      type="file"
+                      accept="video/mp4,video/quicktime,.mp4,.mov"
+                      onChange={onFile(key)}
+                      disabled={sending}
+                    />
+                    <label htmlFor={id} className={`file-btn${sending ? " is-disabled" : ""}`}>
+                      {slot.file ? "החלפת סרטון" : "בחירת סרטון"}
+                    </label>
+                    {/* mp-block / rr-ignore: שם הקובץ לא נכנס להקלטת המסך */}
+                    {slot.file && <p className="file-name mp-block">{slot.file.name} · {toMb(slot.file.size)}MB</p>}
+                    {slot.fileError && <p className="error" role="alert">{slot.fileError}</p>}
+                    {slot.status === "uploading" && (
+                      <>
+                        <div className="progress" aria-hidden><span style={{ width: `${slot.pct}%` }} /></div>
+                        <p className="progress-text" aria-live="polite">מעלה… {slot.pct}%</p>
+                      </>
+                    )}
+                    {slot.status === "done" && <p className="progress-text ok">הועלה ✓</p>}
+                    {slot.status === "error" && (
+                      <div className="retry-row">
+                        <p className="error" role="alert">ההעלאה נכשלה.</p>
+                        <button type="button" className="retry-btn" onClick={() => retry(key)} disabled={sending}>
+                          נסה שוב
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+            <p className="hint" style={{ marginTop: -10 }}>מצלמת הטלפון, MP4 או MOV, עד 100MB לכל סרטון.</p>
 
             <div className="field">
               <label htmlFor="exercise">תרגיל</label>
@@ -243,12 +319,14 @@ export default function Landing({ hasExample, poster }: Props) {
             </div>
 
             <div className="field">
-              <label htmlFor="pain">מה כואב ומתי</label>
+              <label htmlFor="pain">מה הפציעה או הכאב, מתי התחיל, ומה אבחנו (אם אבחנו)</label>
               <textarea
                 id="pain"
-                rows={2}
-                maxLength={200}
-                placeholder="למשל: כאב בגב התחתון בירידה של הסקוואט, בעיקר בסטים כבדים"
+                rows={3}
+                maxLength={400}
+                required
+                aria-required="true"
+                placeholder="למשל: כאב בגב התחתון בירידה של הסקוואט, התחיל לפני חודשיים. פיזיותרפיסט אמר שזה עומס על השריר."
                 value={pain}
                 onChange={(e) => setPain(e.target.value)}
               />
@@ -275,18 +353,14 @@ export default function Landing({ hasExample, poster }: Props) {
 
             {error && <p className="error" role="alert">{error}</p>}
 
-            {progress !== null && (
-              <div>
-                <div className="progress" aria-hidden><span style={{ width: `${progress}%` }} /></div>
-                <p className="progress-text" aria-live="polite">
-                  {progress < 100 ? `מעלה את הסרטון… ${progress}%` : "שומר…"}
-                </p>
-              </div>
-            )}
-
-            <button type="submit" className="btn" disabled={sending} style={{ marginTop: 0 }}>
-              {sending ? "שולח…" : "שליחה לבדיקה"}
+            <button type="submit" className="btn" disabled={sending || !allChosen} style={{ marginTop: 0 }}>
+              {uploadingNow ? "מעלה את הסרטונים…" : sending ? "שולח…" : "שליחה לבדיקה"}
             </button>
+            {!allChosen && !sending && (
+              <p className="hint" style={{ marginTop: -12, textAlign: "center" }}>
+                הכפתור יופעל אחרי שבוחרים את שלושת הסרטונים.
+              </p>
+            )}
           </form>
         </section>
       </main>

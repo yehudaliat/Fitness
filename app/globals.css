@@ -140,3 +140,17 @@ footer { border-top: 1px solid var(--border); padding: 28px 0 40px; color: var(-
   border: 1.5px dashed var(--border); border-radius: var(--radius); background: var(--surface);
   display: grid; place-items: center; color: var(--muted);
 }
+
+.howto {
+  background: var(--accent-soft); border-radius: var(--radius);
+  padding: 16px 18px; margin: -4px 0 28px; line-height: 1.7;
+}
+.file-box.is-done { border-style: solid; border-color: var(--accent); }
+.file-btn.is-disabled { opacity: 0.5; cursor: default; }
+.progress-text.ok { color: var(--accent); font-weight: 600; }
+.retry-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.retry-btn {
+  padding: 9px 16px; border-radius: 10px; border: 0; cursor: pointer;
+  background: var(--accent); color: #fff; font: inherit; font-weight: 700;
+}
+.retry-btn:disabled { opacity: 0.6; cursor: default; }
