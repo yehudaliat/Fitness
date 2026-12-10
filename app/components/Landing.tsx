@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import AccessibilityDialog from "./AccessibilityDialog";
 import { upload } from "@vercel/blob/client";
 import { getRef } from "@/lib/ref";
 import { initAnalytics, toMb, track } from "@/lib/analytics";
@@ -389,7 +389,7 @@ function Footer() {
       <div className="wrap">
         המשוב אינו תחליף לאבחון רפואי. כאב חד או החמרה – לפנות לפיזיותרפיסט או לרופא.
         <p className="footer-links">
-          <Link href="/accessibility">הצהרת נגישות</Link>
+          <AccessibilityDialog />
         </p>
       </div>
     </footer>
