@@ -219,7 +219,7 @@ export default function Landing({ hasExample, poster }: Props) {
             מאמן בודק את הטכניקה שלך משלוש זוויות, בהתאם לפציעה, ואומר לך מה לשנות בסט הבא ואם להעלות משקל.
           </p>
           <blockquote className="quote">
-            <p>"מה שרואים מהצד זה שונה לגמרי ממה שאתה רואה מהנקודה שלך."</p>
+            <p>"מה שרואים מהצד שונה לגמרי ממה שאתה רואה מהנקודה שלך."</p>
             <footer>– מתאמן כוח</footer>
           </blockquote>
           <ol className="steps">
