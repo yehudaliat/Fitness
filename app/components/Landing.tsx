@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { upload } from "@vercel/blob/client";
 import { getRef } from "@/lib/ref";
 import { initAnalytics, toMb, track } from "@/lib/analytics";
@@ -154,7 +155,7 @@ export default function Landing({ hasExample, poster }: Props) {
   const failedMessage = "אחד הסרטונים לא עלה. הסרטונים שכבר עלו נשמרו. לחצו \"נסה שוב\" ליד הסרטון שנכשל.";
 
   const validateFields = () => {
-    if (!exercise) return "בחר/י תרגיל.";
+    if (!exercise) return "בחרו תרגיל.";
     if (!pain.trim()) return "כתבו מה הפציעה או הכאב.";
     if (!name.trim()) return "כתבו את השם שלכם.";
     if (!isContactValid(contact)) return "השאירו מספר ווטסאפ או כתובת מייל תקינה.";
@@ -202,7 +203,7 @@ export default function Landing({ hasExample, poster }: Props) {
         <main className="wrap done">
           <div className="mark" aria-hidden>✓</div>
           <h1>קיבלנו.</h1>
-          <p className="lead">משוב ממאמן יגיע תוך 24 שעות לווטסאפ או למייל שהשארת.</p>
+          <p className="lead">המשוב יישלח תוך 24 שעות.</p>
         </main>
         <Footer />
       </>
@@ -216,7 +217,7 @@ export default function Landing({ hasExample, poster }: Props) {
         <section>
           <h1>להתקדם בלי להחמיר את הפציעה</h1>
           <p className="lead">
-            מאמן בודק את הטכניקה שלך משלוש זוויות, בהתאם לפציעה, ואומר לך מה לשנות בסט הבא ואם להעלות משקל.
+            מאמן או בדיקה מבוססת AI עוברים על הטכניקה שלך משלוש זוויות, בהתאם לפציעה, ואומרים לך מה לשנות בסט הבא ואם להעלות משקל.
           </p>
           <blockquote className="quote">
             <p>"מה שרואים מהצד שונה לגמרי ממה שאתה רואה מהנקודה שלך"</p>
@@ -225,7 +226,7 @@ export default function Landing({ hasExample, poster }: Props) {
           <ol className="steps">
             <li><span className="num">1</span><span className="step-text">מצלמים סט אחד מ-3 זוויות</span></li>
             <li><span className="num">2</span><span className="step-text">כותבים מה כואב</span></li>
-            <li><span className="num">3</span><span className="step-text">מקבלים תוך 24 שעות משוב והצעד הבא</span></li>
+            <li><span className="num">3</span><span className="step-text">מקבלים משוב ומה הצעד הבא תוך 24 שעות</span></li>
           </ol>
           <p className="free">הבדיקה הראשונה חינם</p>
           <a href="#send" className="btn" onClick={() => track("CTA Clicked")}>לשליחת סרטון</a>
@@ -252,7 +253,7 @@ export default function Landing({ hasExample, poster }: Props) {
             <div>
               <h3>מה ראיתי</h3>
               {/* TODO: להחליף בטקסט המשוב האמיתי */}
-              <p className="placeholder">[טקסט: מה המאמן ראה בסרטון]</p>
+              <p className="placeholder">[טקסט: מה המאמן או בדיקה מבוססת AI ראו בסרטון]</p>
             </div>
             <div>
               <h3>למה זה חשוב לפציעה שלך</h3>
@@ -324,7 +325,7 @@ export default function Landing({ hasExample, poster }: Props) {
             <div className="field">
               <label htmlFor="exercise">תרגיל</label>
               <select id="exercise" required aria-required="true" value={exercise} onChange={(e) => setExercise(e.target.value)}>
-                <option value="" disabled>בחר/י תרגיל</option>
+                <option value="" disabled>בחירת תרגיל</option>
                 {EXERCISES.map((x) => <option key={x} value={x}>{x}</option>)}
               </select>
             </div>
@@ -359,12 +360,12 @@ export default function Landing({ hasExample, poster }: Props) {
 
             <label className="check">
               <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-              <span>הבנתי שזה משוב מקצועי ולא אבחון רפואי</span>
+              <span>הבנתי שזה משוב מקצועי ולא אבחון רפואי, ושהסרטונים נצפים על ידי מאמן או כלי AI. כאב חד או הגבלה רפואית? לפנות תחילה לרופא או לפיזיותרפיסט.</span>
             </label>
 
             {error && <p className="error" role="alert">{error}</p>}
 
-            <p className="hint privacy-note">הסרטונים נצפים רק לצורך הבדיקה, לא מתפרסמים, ונמחקים עד 31/12/2026</p>
+            <p className="hint privacy-note">מה אוספים: הסרטונים, התרגיל, תיאור הפציעה ופרטי הקשר, רק כדי לתת משוב. מי רואה: המאמן המלווה, וכלי AI לניתוח הסרטון. לא מתפרסמים ולא משמשים לשום דבר אחר. הכל נמחק עד 31/12/2026.</p>
 
             <button type="submit" className="btn" disabled={sending || !allChosen} style={{ marginTop: 0 }}>
               {uploadingNow ? "מעלה את הסרטונים…" : sending ? "שולח…" : "שליחה לבדיקה"}
@@ -386,7 +387,10 @@ function Footer() {
   return (
     <footer>
       <div className="wrap">
-        המשוב אינו תחליף לאבחון רפואי. כאב חד או החמרה – פנה/י לפיזיותרפיסט או לרופא.
+        המשוב אינו תחליף לאבחון רפואי. כאב חד או החמרה – לפנות לפיזיותרפיסט או לרופא.
+        <p className="footer-links">
+          <Link href="/accessibility">הצהרת נגישות</Link>
+        </p>
       </div>
     </footer>
   );

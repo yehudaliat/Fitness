@@ -7,7 +7,7 @@ const heebo = Heebo({ subsets: ["hebrew", "latin"], display: "swap" });
 
 export const metadata: Metadata = {
   title: "להתקדם בלי להחמיר את הפציעה",
-  description: "מאמן בודק את הטכניקה שלך משלוש זוויות, בהתאם לפציעה, ואומר לך מה לשנות בסט הבא ואם להעלות משקל.",
+  description: "מאמן או בדיקה מבוססת AI עוברים על הטכניקה שלך משלוש זוויות, בהתאם לפציעה, ואומרים לך מה לשנות בסט הבא ואם להעלות משקל.",
   robots: { index: false, follow: false },
 };
 
