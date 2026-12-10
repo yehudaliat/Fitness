@@ -364,7 +364,7 @@ export default function Landing({ hasExample, poster }: Props) {
 
             {error && <p className="error" role="alert">{error}</p>}
 
-            <p className="hint privacy-note">הסרטונים והפרטים נמחקים אחרי הבדיקה.</p>
+            <p className="hint privacy-note">הסרטונים נצפים רק לצורך הבדיקה, לא מתפרסמים, ונמחקים עד 31/12/2026</p>
 
             <button type="submit" className="btn" disabled={sending || !allChosen} style={{ marginTop: 0 }}>
               {uploadingNow ? "מעלה את הסרטונים…" : sending ? "שולח…" : "שליחה לבדיקה"}
