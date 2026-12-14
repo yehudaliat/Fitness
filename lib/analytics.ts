@@ -9,9 +9,20 @@ const TOKEN = process.env.NEXT_PUBLIC_MIXPANEL_TOKEN;
 
 let ready = false;
 
+// set_config מחליף את api_routes כולו, ולכן כל הנתיבים מופיעים כאן. רק track שונה (בלי "/" בסוף,
+// כדי שהבקשה תגיע ישירות ל-route ולא תעבור הפניה).
+const API_ROUTES = { track: "track", engage: "engage/", groups: "groups/", record: "record/", flags: "flags/", settings: "settings/" };
+
 /** מאתחל את Mixpanel פעם אחת, בצד הלקוח בלבד, ומזהה את המשתתף לפי r. */
 export function initAnalytics() {
   if (ready || typeof window === "undefined" || !TOKEN) return;
+
+  // אירועים נשלחים דרך הדומיין של האתר (app/api/mp/track) ולא ישירות ל-mixpanel.com,
+  // כי בקשות ישירות ל-/track נחסמות במכשירים מסוימים. ההקלטה נשארת ישירה.
+  // (api_hosts קיים בספרייה אבל חסר בהגדרות הטיפוסים, ולכן הוא מוגדר בנפרד)
+  // המפתח events משמש לשליחה מיידית, והמפתח track לשליחה במנות (batch)
+  const proxy = window.location.origin + "/api/mp";
+  const proxyConfig = { api_hosts: { events: proxy, track: proxy }, api_routes: API_ROUTES };
 
   mixpanel.init(TOKEN, {
     // צפיית הדף נשלחת ידנית אחרי register, כדי שגם בה יהיה r
@@ -20,6 +31,7 @@ export function initAnalytics() {
     record_sessions_percent: 100,
     record_mask_text_selector: "input, textarea, select",
     record_block_selector: "video",
+    ...proxyConfig,
   });
 
   const r = getRef(); // קורא מה-URL ושומר ב-localStorage. בלי r תקין: "none"

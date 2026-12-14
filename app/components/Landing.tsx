@@ -393,9 +393,9 @@ function Footer() {
     <footer>
       <div className="wrap">
         המשוב אינו תחליף לאבחון רפואי. כאב חד או החמרה – לפנות לפיזיותרפיסט או לרופא.
-        <p className="footer-links">
+        <div className="footer-links">
           <AccessibilityDialog />
-        </p>
+        </div>
       </div>
     </footer>
   );
