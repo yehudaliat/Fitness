@@ -1,8 +1,9 @@
 import { head, put } from "@vercel/blob";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { ANGLES, EXERCISES, type Angle } from "@/lib/exercises";
 import { isValidRef } from "@/lib/ref";
 import type { Submission, SubmissionVideo } from "@/lib/types";
+import { notifyNewSubmission } from "@/lib/notify";
 
 const clean = (v: unknown, max: number) =>
   typeof v === "string" ? v.trim().slice(0, max) : "";
@@ -58,6 +59,9 @@ export async function POST(request: Request) {
     contentType: "application/json",
     addRandomSuffix: false,
   });
+
+  // רק אחרי שההגשה נשמרה. רץ אחרי שהתשובה נשלחה, ולא משפיע עליה גם אם נכשל.
+  after(() => notifyNewSubmission(r, exercise));
 
   return NextResponse.json({ ok: true });
 }
