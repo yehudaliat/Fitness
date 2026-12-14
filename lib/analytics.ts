@@ -14,18 +14,18 @@ export function initAnalytics() {
   if (ready || typeof window === "undefined" || !TOKEN) return;
 
   mixpanel.init(TOKEN, {
-    track_pageview: true,
+    // צפיית הדף נשלחת ידנית אחרי register, כדי שגם בה יהיה r
+    track_pageview: false,
     persistence: "localStorage",
     record_sessions_percent: 100,
     record_mask_text_selector: "input, textarea, select",
     record_block_selector: "video",
   });
 
-  const r = getRef(); // קורא מה-URL ושומר ב-localStorage
-  if (r !== "none") {
-    mixpanel.identify("r-" + r);
-    mixpanel.register({ r });
-  }
+  const r = getRef(); // קורא מה-URL ושומר ב-localStorage. בלי r תקין: "none"
+  mixpanel.register({ r });
+  if (r !== "none") mixpanel.identify("r-" + r);
+  mixpanel.track_pageview();
   ready = true;
 }
 
@@ -39,14 +39,16 @@ type Events = {
   "Form Started": Record<string, never>;
   "Video Selected": { file_size_mb: number; file_type: string; angle: Angle };
   "Upload Started": { exercise: string; angle: Angle };
+  "Upload Completed": { file_size_mb: number; angle: Angle };
   "Upload Failed": { error: string; file_size_mb: number; angle: Angle };
-  "Form Submitted": { exercise: string; has_pain_text: boolean };
+  "Form Submitted": { exercise: string; has_pain_text: boolean; angles_uploaded: Angle[] };
 };
 
 export function track<E extends keyof Events>(event: E, props?: Events[E]) {
   if (!ready) return;
   try {
-    mixpanel.track(event, props ?? {});
+    // r נשלח במפורש בכל אירוע, גם אם ה-super property חסר
+    mixpanel.track(event, { ...(props ?? {}), r: getRef() });
   } catch {}
 }
 

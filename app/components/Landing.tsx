@@ -118,6 +118,7 @@ export default function Landing({ hasExample, poster }: Props) {
       });
       if (slotsRef.current[angle].file !== f) return false; // הקובץ הוחלף בינתיים
       setSlot(angle, { status: "done", pct: 100, pathname: blob.pathname });
+      track("Upload Completed", { file_size_mb: toMb(f.size), angle });
       return true;
     } catch (err) {
       console.error(err);
@@ -143,7 +144,11 @@ export default function Landing({ hasExample, poster }: Props) {
         body: JSON.stringify({ videos, exercise, pain, name, contact, consent, r: getRef() }),
       });
       if (!res.ok) throw new Error(await res.text());
-      track("Form Submitted", { exercise, has_pain_text: pain.trim().length > 0 });
+      track("Form Submitted", {
+        exercise,
+        has_pain_text: pain.trim().length > 0,
+        angles_uploaded: ANGLES.filter(({ key }) => slotsRef.current[key].status === "done").map(({ key }) => key),
+      });
       setSent(true);
       window.scrollTo({ top: 0 });
     } catch (err) {
@@ -272,7 +277,7 @@ export default function Landing({ hasExample, poster }: Props) {
         <section id="send">
           <h2>שליחת סרטון לבדיקה</h2>
           <div className="howto">
-            <strong>איך מצלמים:</strong> שלושה סרטונים קצרים של <span className="range" dir="ltr">3–5</span> חזרות כל אחד, מהצד, מלפנים ומאחור.
+            <strong>איך מצלמים:</strong> שלושה סרטונים קצרים של <span className="range" dir="ltr">3–5</span> חזרות כל אחד, מהצד, מלפנים ומאחור. את הסרטונים רואים רק המאמן או כלי ה-AI.
             הטלפון יציב (על ספסל או מדף), במרחק <span className="range" dir="ltr">2–3</span> מטרים, וכל הגוף בפריים. המשקל הרגיל שלך.
             <br />
             לפני הסט, צלמו חזרה אחת ובדקו שרואים את כפות הרגליים ואת הראש.
