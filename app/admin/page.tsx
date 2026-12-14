@@ -31,6 +31,12 @@ const fmt = (d: string | Date) =>
 
 const mb = (b: number | null) => (b ? `${(b / 1024 / 1024).toFixed(1)}MB` : "");
 
+/** "3×8" ודומיו מוצגים משמאל לימין, כדי שלא יתהפכו ל-"8×3" בתוך טקסט עברי */
+const withLtrNumbers = (text: string) =>
+  text.split(/(\d+(?:[.,]\d+)?\s*[×xX*]\s*\d+(?:[.,]\d+)?)/).map((part, i) =>
+    i % 2 ? <bdi key={i} dir="ltr">{part}</bdi> : part,
+  );
+
 const videoLink = (p: string) => `/api/admin/video?p=${encodeURIComponent(p)}`;
 
 /** הסרטונים של הגשה: שלוש זוויות, או סרטון יחיד בהגשות ישנות */
@@ -66,7 +72,7 @@ export default async function AdminPage() {
         <table>
           <thead>
             <tr>
-              <th>מועד</th><th>r</th><th>שם</th><th>קשר</th><th>תרגיל</th><th>פציעה / כאב</th><th>סרטונים</th>
+              <th>מועד</th><th>r</th><th>שם</th><th>קשר</th><th>תרגיל</th><th>איזה תרגיל (אחר)</th><th>משקל, סטים וחזרות</th><th>פציעה / כאב</th><th>סרטונים</th>
             </tr>
           </thead>
           <tbody>
@@ -77,6 +83,8 @@ export default async function AdminPage() {
                 <td data-label="שם">{s.name}</td>
                 <td data-label="קשר" dir="ltr" style={{ textAlign: "right" }}>{s.contact}</td>
                 <td data-label="תרגיל">{s.exercise}</td>
+                <td data-label="איזה תרגיל (אחר)">{s.exerciseOther || "–"}</td>
+                <td data-label="משקל, סטים וחזרות" className="load">{s.load ? withLtrNumbers(s.load) : "–"}</td>
                 <td data-label="פציעה / כאב" className="pain">{s.pain}</td>
                 <td data-label="סרטונים">
                   {videosOf(s).map((v) => (

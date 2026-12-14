@@ -17,6 +17,8 @@ export async function POST(request: Request) {
 
   const raw = (data.videos ?? {}) as Record<string, unknown>;
   const exercise = clean(data.exercise, 40);
+  const exerciseOther = exercise === "אחר" ? clean(data.exerciseOther, 60) : "";
+  const load = clean(data.load, 120);
   const pain = clean(data.pain, 500);
   const name = clean(data.name, 80);
   const contact = clean(data.contact, 120);
@@ -27,7 +29,8 @@ export async function POST(request: Request) {
   if (
     !ANGLES.every(({ key }) => paths[key].startsWith("videos/")) ||
     !(EXERCISES as readonly string[]).includes(exercise) ||
-    !pain || !name || !contact ||
+    (exercise === "אחר" && !exerciseOther) ||
+    !load || !pain || !name || !contact ||
     data.consent !== true
   ) {
     return NextResponse.json({ error: "missing fields" }, { status: 400 });
@@ -48,7 +51,7 @@ export async function POST(request: Request) {
 
   const createdAt = new Date().toISOString();
   const id = `${createdAt.replace(/[:.]/g, "-")}-${Math.random().toString(36).slice(2, 8)}`;
-  const submission: Submission = { id, createdAt, r, videos, exercise, pain, name, contact };
+  const submission: Submission = { id, createdAt, r, videos, exercise, exerciseOther, load, pain, name, contact };
 
   await put(`submissions/${id}.json`, JSON.stringify(submission), {
     access: "private",

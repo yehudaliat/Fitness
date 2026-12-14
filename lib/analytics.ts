@@ -46,7 +46,7 @@ type Events = {
   "Upload Started": { exercise: string; angle: Angle };
   "Upload Completed": { file_size_mb: number; angle: Angle };
   "Upload Failed": { error: string; file_size_mb: number; angle: Angle };
-  "Form Submitted": { exercise: string; has_pain_text: boolean; angles_uploaded: Angle[] };
+  "Form Submitted": { exercise: string; has_pain_text: boolean; has_load_text: boolean; angles_uploaded: Angle[] };
 };
 
 export function track<E extends keyof Events>(event: E, props?: Events[E]) {

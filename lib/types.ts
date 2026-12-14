@@ -8,6 +8,10 @@ export type Submission = {
   r: string;
   videos: Record<Angle, SubmissionVideo>;
   exercise: string;
+  /** כשנבחר "אחר": איזה תרגיל (חסר בהגשות ישנות) */
+  exerciseOther?: string;
+  /** משקל, סטים וחזרות (חסר בהגשות ישנות) */
+  load?: string;
   pain: string;
   name: string;
   contact: string;

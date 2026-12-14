@@ -127,6 +127,7 @@ footer { border-top: 1px solid var(--border); padding: 28px 0 40px; color: var(-
 .admin th { background: var(--surface); font-weight: 700; }
 .admin a { color: var(--accent); font-weight: 600; }
 .admin .pain { max-width: 320px; white-space: pre-wrap; }
+.admin .load { max-width: 200px; }
 @media (max-width: 700px) {
   .admin table, .admin tbody, .admin tr, .admin td { display: block; width: 100%; }
   .admin thead { display: none; }

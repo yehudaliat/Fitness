@@ -47,6 +47,9 @@ export default function Landing({ hasExample, poster }: Props) {
     setSlots(slotsRef.current);
   };
   const [exercise, setExercise] = useState("");
+  const [exerciseOther, setExerciseOther] = useState("");
+  const isOther = exercise === "אחר";
+  const [load, setLoad] = useState("");
   const [pain, setPain] = useState("");
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
@@ -141,12 +144,23 @@ export default function Landing({ hasExample, poster }: Props) {
       const res = await fetch("/api/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ videos, exercise, pain, name, contact, consent, r: getRef() }),
+        body: JSON.stringify({
+          videos,
+          exercise,
+          exerciseOther: isOther ? exerciseOther : "",
+          load,
+          pain,
+          name,
+          contact,
+          consent,
+          r: getRef(),
+        }),
       });
       if (!res.ok) throw new Error(await res.text());
       track("Form Submitted", {
         exercise,
         has_pain_text: pain.trim().length > 0,
+        has_load_text: load.trim().length > 0,
         angles_uploaded: ANGLES.filter(({ key }) => slotsRef.current[key].status === "done").map(({ key }) => key),
       });
       setSent(true);
@@ -161,6 +175,8 @@ export default function Landing({ hasExample, poster }: Props) {
 
   const validateFields = () => {
     if (!exercise) return "בחרו תרגיל.";
+    if (isOther && !exerciseOther.trim()) return "כתבו איזה תרגיל.";
+    if (!load.trim()) return "כתבו משקל, סטים וחזרות.";
     if (!pain.trim()) return "כתבו מה הפציעה או הכאב.";
     if (!name.trim()) return "כתבו את השם שלכם.";
     if (!isContactValid(contact)) return "השאירו מספר ווטסאפ או כתובת מייל תקינה.";
@@ -333,6 +349,22 @@ export default function Landing({ hasExample, poster }: Props) {
                 <option value="" disabled>בחירת תרגיל</option>
                 {EXERCISES.map((x) => <option key={x} value={x}>{x}</option>)}
               </select>
+            </div>
+
+            {isOther && (
+              <div className="field">
+                <label htmlFor="exercise-other">איזה תרגיל?</label>
+                <input id="exercise-other" type="text" maxLength={60} required aria-required="true"
+                  value={exerciseOther} onChange={(e) => setExerciseOther(e.target.value)} />
+              </div>
+            )}
+
+            <div className="field">
+              <label htmlFor="load">משקל, סטים וחזרות</label>
+              {/* \u2066…\u2069 שומר על הסדר של 3×8 בתוך טקסט מימין לשמאל */}
+              <input id="load" type="text" maxLength={120} required aria-required="true"
+                placeholder={"למשל: מוט 20 ק\"ג + 10 בכל צד, \u20663×8\u2069"}
+                value={load} onChange={(e) => setLoad(e.target.value)} />
             </div>
 
             <div className="field">
