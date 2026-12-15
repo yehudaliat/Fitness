@@ -167,6 +167,7 @@ footer { border-top: 1px solid var(--border); padding: 28px 0 40px; color: var(-
 }
 .retry-btn:disabled { opacity: 0.6; cursor: default; }
 .range { white-space: nowrap; unicode-bidi: isolate; }
+.nowrap { white-space: nowrap; }
 
 .quote {
   margin: 20px 0 0; padding: 4px 16px 4px 0;
@@ -174,7 +175,12 @@ footer { border-top: 1px solid var(--border); padding: 28px 0 40px; color: var(-
 }
 .quote p { font-size: 1.02rem; color: var(--text); }
 .quote footer { border: 0; padding: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
-.privacy-note { text-align: center; margin-top: -8px; }
+.privacy-note { margin-top: -8px; }
+.privacy-note strong { color: var(--text); }
+/* רשימות עם תבליטים: מיושרות לימין, התבליט בצד ימין */
+.bullet-list { list-style: disc; text-align: right; margin: 6px 0 0; padding: 0; padding-inline-start: 1.25em; }
+.bullet-list li + li { margin-top: 4px; }
+.bullet-list li::marker { color: var(--accent); }
 .spots-note { text-align: center; margin-top: -14px; font-weight: 600; color: var(--accent-soft-text); }
 
 /* קישורים בטקסט: צבע ראשי (5.4:1 על לבן), קו תחתון, ומסגרת פוקוס במקלדת */

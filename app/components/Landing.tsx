@@ -316,12 +316,16 @@ export default function Landing({ hasExample, poster }: Props) {
         <section id="send">
           <h2>שליחת סרטון לבדיקה</h2>
           <div className="howto">
-            <strong>איך מצלמים:</strong> שלושה סרטונים קצרים של <span className="range" dir="ltr">3–5</span> חזרות כל אחד, מהצד, מלפנים ומאחור. את הסרטונים רואים רק המאמן או כלי ה-AI.
-            הטלפון יציב (על ספסל או מדף), במרחק <span className="range" dir="ltr">2–3</span> מטרים, וכל הגוף בפריים. המשקל הרגיל שלך.
-            <br />
-            לפני הסט, צלמו חזרה אחת ובדקו שרואים את כפות הרגליים ואת הראש.
-            <br />
-            פינה שקטה או שעה פחות עמוסה. הטלפון על ספסל, ואף אחד לא שם לב.
+            <strong>איך מצלמים:</strong>
+            <ul className="bullet-list">
+              <li>שלושה סרטונים קצרים: מהצד, מלפנים ומאחור.</li>
+              <li><span className="range" dir="ltr">3–5</span> חזרות בכל סרטון, במשקל הרגיל.</li>
+              <li>הטלפון יציב (על ספסל או מדף), במרחק <span className="range" dir="ltr">2–3</span> מטרים.</li>
+              <li>כל הגוף בפריים.</li>
+              <li>לפני הסט, צלמו חזרה אחת ובדקו שרואים את כפות הרגליים ואת הראש.</li>
+              <li>פינה שקטה או שעה פחות עמוסה. אף אחד לא שם לב.</li>
+              <li>את הסרטונים רואים רק המאמן או כלי <span className="nowrap">ה-AI.</span></li>
+            </ul>
           </div>
           <form onSubmit={onSubmit} onFocusCapture={onFormFocus} noValidate>
             {ANGLES.map(({ key, label }) => {
@@ -425,7 +429,11 @@ export default function Landing({ hasExample, poster }: Props) {
 
             {error && <p className="error" role="alert">{error}</p>}
 
-            <p className="hint privacy-note">מה אוספים: הסרטונים, התרגיל, תיאור הפציעה ופרטי הקשר, רק כדי לתת משוב. מי רואה: המאמן המלווה, וכלי AI לניתוח הסרטון. לא מתפרסמים ולא משמשים לשום דבר אחר. הכל נמחק עד 31/12/2026.</p>
+            <ul className="hint privacy-note bullet-list">
+              <li><strong>מה אוספים:</strong> הסרטונים, התרגיל, תיאור הפציעה ופרטי הקשר, רק כדי לתת משוב.</li>
+              <li><strong>מי רואה:</strong> המאמן המלווה, וכלי AI לניתוח הסרטון.</li>
+              <li><strong>מה קורה אחר כך:</strong> לא מתפרסמים, לא משמשים לשום דבר אחר, ונמחקים עד 31/12/2026.</li>
+            </ul>
             <p className="hint spots-note">מספר המקומות לבדיקה הראשונה מוגבל.</p>
 
             <button type="submit" className="btn" disabled={sending || !allChosen} style={{ marginTop: 0 }}>
