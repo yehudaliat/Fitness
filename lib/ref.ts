@@ -1,8 +1,8 @@
-// מזהה המשתתף מהקישור: ?r=1 עד ?r=10
+// מזהה המשתתף או המקור מהקישור: ?r=1 עד ?r=10, או ?r=int / class / fb / ig / li
 const KEY = "mvp_r";
 
 export function isValidRef(v: unknown): v is string {
-  return typeof v === "string" && /^([1-9]|10)$/.test(v);
+  return typeof v === "string" && /^([1-9]|10|int|class|fb|ig|li)$/.test(v);
 }
 
 /** קורא את r מה-URL, שומר אותו בדפדפן כדי שיישאר גם אם הפרמטר נעלם, ומחזיר "none" אם אין. */

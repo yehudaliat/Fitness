@@ -256,35 +256,53 @@ export default function Landing({ hasExample, poster }: Props) {
         {/* 2. דוגמה אמיתית */}
         <section>
           <h2>כך נראה משוב</h2>
+          <p className="example-caption" id="example-caption">דוגמה למשוב ממאמן · סקוואט, בלטים בעמוד השדרה</p>
           {hasExample ? (
             <video
               className="example"
-              src={poster ? "/example.mp4" : "/example.mp4#t=0.1"}
+              src="/example-feedback.mp4"
               poster={poster}
               controls
               playsInline
+              muted
               preload="metadata"
+              aria-labelledby="example-caption"
+              aria-describedby="example-feedback-text"
               onPlay={onExampleOpened}
-              onClick={onExampleOpened}
             />
           ) : (
             <div className="example-missing">סרטון הדוגמה יופיע כאן</div>
           )}
-          <div className="feedback">
+          {/* המשוב מהסרטון גם בטקסט: חלופה נגישה וקריאה בטלפון */}
+          <div className="feedback" id="example-feedback-text">
             <div>
               <h3>מה ראיתי</h3>
-              {/* TODO: להחליף בטקסט המשוב האמיתי */}
-              <p className="placeholder">[טקסט: מה המאמן או בדיקה מבוססת AI ראו בסרטון]</p>
+              <p>
+                הברך הימנית קורסת פנימה. העקב מתרומם מהרצפה ובסיס העמידה הולך לאיבוד. האגן נוטה קדימה יותר
+                מדי, הגב מקושת ו&quot;נשבר&quot;, והירידה לא בקו ישר.
+              </p>
             </div>
             <div>
-              <h3>למה זה חשוב לפציעה שלך</h3>
-              {/* TODO: להחליף בטקסט המשוב האמיתי */}
-              <p className="placeholder">[טקסט: הקשר בין מה שנראה לבין הכאב שתואר]</p>
+              <h3>למה זה חשוב לפציעה</h3>
+              <p>הנטייה קדימה והגב שנשבר מעבירים לחץ לעמוד השדרה, בדיוק לאזור הבלטים.</p>
             </div>
             <div>
-              <h3>הצעד הבא: מה לשנות בסט הבא, ומשקל לאימון הבא (להישאר / להעלות / להוריד)</h3>
-              {/* TODO: להחליף בטקסט המשוב האמיתי */}
-              <p className="placeholder">[טקסט: שינוי אחד או שניים, ברורים ומעשיים]</p>
+              <h3>מה לשנות בסט הבא</h3>
+              <ol className="hebrew-list">
+                <li>
+                  לדחוף ברכיים החוצה בכיוון כפות הרגליים, לשמור על יציבה של הברכיים, לרדת לאט יותר (ממליץ עם
+                  גומיה מתחת לברך), ולעצור למטה לשנייה לפני העלייה.
+                </li>
+                <li>לשמור על כף רגל מלאה על הרצפה: אמצע כף הרגל, לא עקב ולא כריות.</li>
+                <li>
+                  ללמוד לבצע <span lang="en" dir="ltr">brace</span> כמו שצריך: הוצאת הצלעות קדימה וגלגול הישבן
+                  קדימה לא מאפשרים לייצר לחץ באזור הבטן ולשמור על הגב.
+                </li>
+              </ol>
+            </div>
+            <div>
+              <h3>משקל</h3>
+              <p>להוריד. לחזור לסקוואט עם משקולת יד ולעבוד על הדגשים.</p>
             </div>
           </div>
         </section>
@@ -403,6 +421,7 @@ export default function Landing({ hasExample, poster }: Props) {
             {error && <p className="error" role="alert">{error}</p>}
 
             <p className="hint privacy-note">מה אוספים: הסרטונים, התרגיל, תיאור הפציעה ופרטי הקשר, רק כדי לתת משוב. מי רואה: המאמן המלווה, וכלי AI לניתוח הסרטון. לא מתפרסמים ולא משמשים לשום דבר אחר. הכל נמחק עד 31/12/2026.</p>
+            <p className="hint spots-note">מספר המקומות לבדיקה הראשונה מוגבל.</p>
 
             <button type="submit" className="btn" disabled={sending || !allChosen} style={{ marginTop: 0 }}>
               {uploadingNow ? "מעלה את הסרטונים…" : sending ? "שולח…" : "שליחה לבדיקה"}

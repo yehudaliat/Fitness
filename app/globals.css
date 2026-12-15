@@ -77,6 +77,10 @@ video.example {
 .feedback > div + div { border-top: 1px solid var(--border); }
 .feedback h3 { color: var(--accent); }
 .placeholder { color: var(--muted); font-style: italic; }
+.example-caption { color: var(--accent-soft-text); font-weight: 600; margin-bottom: 10px; }
+.feedback p, .feedback li { margin: 6px 0 0; }
+.hebrew-list { list-style-type: hebrew; padding-inline-start: 1.6em; margin: 6px 0 0; }
+.hebrew-list li + li { margin-top: 8px; }
 
 /* טופס */
 form { display: grid; gap: 22px; }
@@ -171,6 +175,7 @@ footer { border-top: 1px solid var(--border); padding: 28px 0 40px; color: var(-
 .quote p { font-size: 1.02rem; color: var(--text); }
 .quote footer { border: 0; padding: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
 .privacy-note { text-align: center; margin-top: -8px; }
+.spots-note { text-align: center; margin-top: -14px; font-weight: 600; color: var(--accent-soft-text); }
 
 /* קישורים בטקסט: צבע ראשי (5.4:1 על לבן), קו תחתון, ומסגרת פוקוס במקלדת */
 .footer-links { margin-top: 10px; }

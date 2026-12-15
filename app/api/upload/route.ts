@@ -10,7 +10,7 @@ export async function POST(request: Request) {
       body,
       request,
       onBeforeGenerateToken: async (pathname) => {
-        if (!/^videos\/r(none|[1-9]|10)\/[\w.-]+\.(mp4|mov)$/i.test(pathname)) {
+        if (!/^videos\/r(none|[1-9]|10|int|class|fb|ig|li)\/[\w.-]+\.(mp4|mov)$/i.test(pathname)) {
           throw new Error("invalid pathname");
         }
         return {
