@@ -46,6 +46,11 @@ export default function Landing({ hasExample, poster }: Props) {
     slotsRef.current = { ...slotsRef.current, [angle]: { ...slotsRef.current[angle], ...patch } };
     setSlots(slotsRef.current);
   };
+  /** מחליף את כל מצב הזווית (בלי לשמור שדות קודמים, כמו הודעת שגיאה ישנה) */
+  const replaceSlot = (angle: Angle, slot: Slot) => {
+    slotsRef.current = { ...slotsRef.current, [angle]: slot };
+    setSlots(slotsRef.current);
+  };
   const [exercise, setExercise] = useState("");
   const [exerciseOther, setExerciseOther] = useState("");
   const isOther = exercise === "אחר";
@@ -91,13 +96,13 @@ export default function Landing({ hasExample, poster }: Props) {
     track("Video Selected", { file_size_mb: toMb(f.size), file_type: f.type || ext || "unknown", angle });
 
     if (!videoContentType(f)) {
-      return setSlot(angle, { ...emptySlot, fileError: "אפשר להעלות רק סרטון בפורמט MP4 או MOV." });
+      return replaceSlot(angle, { ...emptySlot, fileError: "אפשר להעלות רק סרטון בפורמט MP4 או MOV." });
     }
     if (f.size > MAX_VIDEO_BYTES) {
-      return setSlot(angle, { ...emptySlot, fileError: "הסרטון גדול מ-100MB. צלמו 3–5 חזרות בלבד, או קצרו את הסרטון." });
+      return replaceSlot(angle, { ...emptySlot, fileError: "הסרטון גדול מ-100MB. צלמו \u20663–5\u2069 חזרות בלבד, או קצרו את הסרטון." /* ‏\u2066…\u2069 שומר על הסדר 3–5 */ });
     }
-    // קובץ חדש מחליף את הקודם, גם אם הקודם כבר עלה
-    setSlot(angle, { ...emptySlot, file: f });
+    // קובץ חדש מחליף את הקודם, גם אם הקודם כבר עלה, ומנקה הודעת שגיאה קודמת של אותה זווית
+    replaceSlot(angle, { ...emptySlot, file: f });
   };
 
   /** מעלה קובץ אחד ישירות ל-Blob. מחזיר true אם הצליח. */
