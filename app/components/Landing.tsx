@@ -327,7 +327,7 @@ export default function Landing({ hasExample, poster }: Props) {
           <div className="howto">
             <strong>איך מצלמים:</strong>
             <ul className="bullet-list">
-              <li>שלושה סרטונים קצרים: מהצד, מלפנים ומאחור.</li>
+              <li>סרטון אחד מספיק. הכי טוב מהצד: הטלפון בגובה המותניים, כ-<span className="range" dir="ltr">2–3</span> מטר ממך, וכל הגוף בפריים. רוצה משוב מלא יותר? אפשר להוסיף גם מלפנים ומאחור.</li>
               <li><span className="range" dir="ltr">3–5</span> חזרות בכל סרטון, במשקל הרגיל.</li>
               <li>הטלפון יציב (על ספסל או מדף), במרחק <span className="range" dir="ltr">2–3</span> מטרים.</li>
               <li>כל הגוף בפריים.</li>
