@@ -13,6 +13,9 @@ let ready = false;
 // מקבלים status:1 אבל לא נשמרים, ולכן כל התעבורה (אירועים והקלטה) יוצאת לשרת האירופי.
 const MIXPANEL_API_HOST = "https://api-eu.mixpanel.com";
 
+/** גרסת הדף. נשלחת בכל אירוע (כולל צפיית הדף) כמאפיין version. */
+const APP_VERSION = "1.1";
+
 /** מאתחל את Mixpanel פעם אחת, בצד הלקוח בלבד, ומזהה את המשתתף לפי r. */
 export function initAnalytics() {
   if (ready || typeof window === "undefined" || !TOKEN) return;
@@ -28,7 +31,7 @@ export function initAnalytics() {
   });
 
   const r = getRef(); // קורא מה-URL ושומר ב-localStorage. בלי r תקין: "none"
-  mixpanel.register({ r });
+  mixpanel.register({ r, version: APP_VERSION });
   if (r !== "none") mixpanel.identify("r-" + r);
   mixpanel.track_pageview();
   ready = true;
@@ -54,8 +57,8 @@ type Events = {
 export function track<E extends keyof Events>(event: E, props?: Events[E]) {
   if (!ready) return;
   try {
-    // r נשלח במפורש בכל אירוע, גם אם ה-super property חסר
-    mixpanel.track(event, { ...(props ?? {}), r: getRef() });
+    // r ו-version נשלחים במפורש בכל אירוע, גם אם ה-super property חסר
+    mixpanel.track(event, { ...(props ?? {}), r: getRef(), version: APP_VERSION });
   } catch {}
 }
 
