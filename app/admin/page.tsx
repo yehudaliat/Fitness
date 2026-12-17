@@ -1,5 +1,5 @@
 import { get, list } from "@vercel/blob";
-import type { Submission } from "@/lib/types";
+import type { Lead, Submission } from "@/lib/types";
 import { ANGLES } from "@/lib/exercises";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +16,7 @@ async function listAll(prefix: string) {
   return blobs;
 }
 
-async function readSubmission(pathname: string): Promise<Submission | null> {
+async function readJson<T>(pathname: string): Promise<T | null> {
   try {
     const res = await get(pathname, { access: "private", useCache: false });
     if (!res || res.statusCode !== 200) return null;
@@ -51,8 +51,11 @@ const videosOf = (s: Submission) =>
       : [];
 
 export default async function AdminPage() {
-  const [subBlobs, videoBlobs] = await Promise.all([listAll("submissions/"), listAll("videos/")]);
-  const subs = (await Promise.all(subBlobs.map((b) => readSubmission(b.pathname))))
+  const [subBlobs, videoBlobs, leadBlobs] = await Promise.all([listAll("submissions/"), listAll("videos/"), listAll("leads/")]);
+  const leads = (await Promise.all(leadBlobs.map((b) => readJson<Lead>(b.pathname))))
+    .filter((l): l is Lead => !!l)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const subs = (await Promise.all(subBlobs.map((b) => readJson<Submission>(b.pathname))))
     .filter((s): s is Submission => !!s)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
@@ -97,6 +100,25 @@ export default async function AdminPage() {
                     </div>
                   ))}
                 </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      <h2 style={{ marginTop: 48 }}>פניות בלי סרטון ({leads.length})</h2>
+      {leads.length === 0 ? (
+        <p>עדיין אין פניות.</p>
+      ) : (
+        <table>
+          <thead><tr><th>מועד</th><th>r</th><th>שם</th><th>טלפון</th></tr></thead>
+          <tbody>
+            {leads.map((l) => (
+              <tr key={l.id}>
+                <td data-label="מועד">{fmt(l.createdAt)}</td>
+                <td data-label="r">{l.r}</td>
+                <td data-label="שם">{l.name}</td>
+                <td data-label="טלפון" dir="ltr" style={{ textAlign: "right" }}>{l.phone}</td>
               </tr>
             ))}
           </tbody>

@@ -47,6 +47,8 @@ type Events = {
   "Upload Completed": { file_size_mb: number; angle: Angle };
   "Upload Failed": { error: string; file_size_mb: number; angle: Angle };
   "Form Submitted": { exercise: string; has_pain_text: boolean; has_load_text: boolean; angles_uploaded: Angle[] };
+  /** "אין לך סרטון עכשיו?": בלי שם וטלפון */
+  "Lead Submitted": Record<string, never>;
 };
 
 export function track<E extends keyof Events>(event: E, props?: Events[E]) {

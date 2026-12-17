@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import AccessibilityDialog from "./AccessibilityDialog";
+import LeadBox from "./LeadBox";
 import { upload } from "@vercel/blob/client";
 import { getRef } from "@/lib/ref";
 import { initAnalytics, toMb, track } from "@/lib/analytics";
@@ -324,6 +325,7 @@ export default function Landing({ hasExample, poster }: Props) {
         {/* 3. טופס */}
         <section id="send">
           <h2>שליחת סרטון לבדיקה</h2>
+          <LeadBox />
           <div className="howto">
             <strong>איך מצלמים:</strong>
             <ul className="bullet-list">

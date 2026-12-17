@@ -20,3 +20,12 @@ export type Submission = {
   videoPathname?: string;
   videoSize?: number | null;
 };
+
+/** פנייה בלי סרטון: "אין לך סרטון עכשיו? השאר שם וטלפון" */
+export type Lead = {
+  id: string;
+  createdAt: string;
+  r: string;
+  name: string;
+  phone: string;
+};

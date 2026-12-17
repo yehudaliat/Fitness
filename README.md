@@ -11,7 +11,7 @@
 ## מדידה (Mixpanel)
 - זיהוי: `?r=1`…`?r=10`, או מקור: `?r=int`, `class`, `fb`, `ig`, `li` → `identify("r-<r>")` + `register({ r })`. כל ערך אחר: `none`. ה-r נשמר ב-localStorage.
 - Session Replay על 100% מהביקורים. כל השדות ממוסכים, הסרטונים חסומים, ושם הקובץ שנבחר לא מוקלט.
-- אירועים: `Example Opened`, `CTA Clicked`, `Form Started` (פעם אחת בביקור), `Video Selected`, `Upload Started`, `Upload Failed` (שלושתם עם `angle`: side/front/back), `Form Submitted`, וגם צפיית דף אוטומטית.
+- אירועים: `Example Opened`, `CTA Clicked`, `Form Started` (פעם אחת בביקור), `Video Selected`, `Upload Started`, `Upload Failed` (שלושתם עם `angle`: side/front/back), `Form Submitted`, `Lead Submitted` (טופס "אין לך סרטון עכשיו?", בלי שם וטלפון), וגם צפיית דף אוטומטית.
 - לא נשלחים שם, פרטי קשר או טקסט הכאב. הם נשמרים רק ב-Blob הפרטי ומוצגים ב-`/admin`.
 
 ## פיתוח מקומי
