@@ -252,14 +252,14 @@ export default function Landing({ hasExample, poster }: Props) {
         <section>
           <h1>להתקדם בלי להחמיר את הפציעה</h1>
           <p className="lead">
-            מאמן או בדיקה מבוססת AI עוברים על הטכניקה שלך משלוש זוויות, בהתאם לפציעה, ואומרים לך מה לשנות בסט הבא ואם להעלות משקל.
+            מאמן או בדיקה מבוססת AI עוברים על הטכניקה שלך, בהתאם לפציעה, ואומרים לך מה לשנות בסט הבא ואם להעלות משקל.
           </p>
           <blockquote className="quote">
             <p>"מה שרואים מהצד שונה לגמרי ממה שאתה רואה מהנקודה שלך"</p>
             <footer>– מתאמן כוח</footer>
           </blockquote>
           <ol className="steps">
-            <li><span className="num">1</span><span className="step-text">מצלמים סט אחד מ-3 זוויות</span></li>
+            <li><span className="num">1</span><span className="step-text">מצלמים סט אחד, אפילו מזווית אחת</span></li>
             <li><span className="num">2</span><span className="step-text">כותבים מה כואב</span></li>
             <li><span className="num">3</span><span className="step-text">מקבלים משוב ומה הצעד הבא תוך 24 שעות</span></li>
           </ol>
