@@ -62,6 +62,7 @@ export default function Landing({ hasExample, poster }: Props) {
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
+  const [sentAngles, setSentAngles] = useState(0);
 
   useEffect(() => {
     initAnalytics();
@@ -140,11 +141,16 @@ export default function Landing({ hasExample, poster }: Props) {
     }
   };
 
-  const allDone = () => ANGLES.every(({ key }) => slotsRef.current[key].status === "done");
+  /** כל הסרטונים שנבחרו עלו (לפחות אחד) */
+  const allDone = () => {
+    const chosen = ANGLES.filter(({ key }) => !!slotsRef.current[key].file);
+    return chosen.length > 0 && chosen.every(({ key }) => slotsRef.current[key].status === "done");
+  };
 
-  /** שומר את ההגשה, אחרי ששלושת הקבצים עלו */
+  /** שומר את ההגשה, אחרי שכל הסרטונים שנבחרו עלו */
   const saveSubmission = async () => {
-    const videos = Object.fromEntries(ANGLES.map(({ key }) => [key, slotsRef.current[key].pathname]));
+    const uploaded = ANGLES.filter(({ key }) => slotsRef.current[key].status === "done").map(({ key }) => key);
+    const videos = Object.fromEntries(uploaded.map((key) => [key, slotsRef.current[key].pathname]));
     try {
       const res = await fetch("/api/submit", {
         method: "POST",
@@ -166,8 +172,9 @@ export default function Landing({ hasExample, poster }: Props) {
         exercise,
         has_pain_text: pain.trim().length > 0,
         has_load_text: load.trim().length > 0,
-        angles_uploaded: ANGLES.filter(({ key }) => slotsRef.current[key].status === "done").map(({ key }) => key),
+        angles_uploaded: uploaded,
       });
+      setSentAngles(uploaded.length);
       setSent(true);
       window.scrollTo({ top: 0 });
     } catch (err) {
@@ -192,14 +199,14 @@ export default function Landing({ hasExample, poster }: Props) {
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    if (!allChosen) return setError("צריך לבחור שלושה סרטונים: מהצד, מלפנים ומאחור.");
+    if (!anyChosen) return setError("צריך לבחור לפחות סרטון אחד.");
     const msg = validateFields();
     if (msg) return setError(msg);
 
     setSending(true);
     // אחד אחרי השני: בטלפון זה יציב יותר מהעלאה מקבילה. קבצים שכבר עלו מדולגים.
     for (const { key } of ANGLES) {
-      if (slotsRef.current[key].status !== "done") await uploadOne(key);
+      if (slotsRef.current[key].file && slotsRef.current[key].status !== "done") await uploadOne(key);
     }
     if (allDone()) await saveSubmission();
     else setError(failedMessage);
@@ -220,7 +227,7 @@ export default function Landing({ hasExample, poster }: Props) {
     setSending(false);
   };
 
-  const allChosen = ANGLES.every(({ key }) => !!slots[key].file);
+  const anyChosen = ANGLES.some(({ key }) => !!slots[key].file);
   const uploadingNow = ANGLES.some(({ key }) => slots[key].status === "uploading");
 
   if (sent) {
@@ -229,7 +236,9 @@ export default function Landing({ hasExample, poster }: Props) {
         <main className="wrap done">
           <div className="mark" aria-hidden>✓</div>
           <h1>קיבלנו.</h1>
-          <p className="lead">המשוב יישלח תוך 24 שעות.</p>
+          <p className="lead">
+            {sentAngles === ANGLES.length ? "המשוב יישלח תוך 24 שעות." : "ניצור איתך קשר תוך 24 שעות."}
+          </p>
         </main>
         <Footer />
       </>
@@ -328,6 +337,7 @@ export default function Landing({ hasExample, poster }: Props) {
             </ul>
           </div>
           <form onSubmit={onSubmit} onFocusCapture={onFormFocus} noValidate>
+            <p className="hint angles-note">חובה סרטון אחד לפחות. שתי הזוויות האחרות לא חובה, אבל עוזרות.</p>
             {ANGLES.map(({ key, label }) => {
               const slot = slots[key];
               const id = `video-${key}`;
@@ -436,12 +446,12 @@ export default function Landing({ hasExample, poster }: Props) {
             </ul>
             <p className="hint spots-note">מספר המקומות לבדיקה הראשונה מוגבל.</p>
 
-            <button type="submit" className="btn" disabled={sending || !allChosen} style={{ marginTop: 0 }}>
+            <button type="submit" className="btn" disabled={sending || !anyChosen} style={{ marginTop: 0 }}>
               {uploadingNow ? "מעלה את הסרטונים…" : sending ? "שולח…" : "שליחה לבדיקה"}
             </button>
-            {!allChosen && !sending && (
+            {!anyChosen && !sending && (
               <p className="hint" style={{ marginTop: -12, textAlign: "center" }}>
-                הכפתור יופעל אחרי שבוחרים את שלושת הסרטונים.
+                הכפתור יופעל אחרי שבוחרים לפחות סרטון אחד.
               </p>
             )}
           </form>

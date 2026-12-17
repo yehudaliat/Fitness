@@ -42,7 +42,10 @@ const videoLink = (p: string) => `/api/admin/video?p=${encodeURIComponent(p)}`;
 /** הסרטונים של הגשה: שלוש זוויות, או סרטון יחיד בהגשות ישנות */
 const videosOf = (s: Submission) =>
   s.videos
-    ? ANGLES.map(({ key, label }) => ({ label, ...s.videos[key] }))
+    ? ANGLES.flatMap(({ key, label }) => {
+        const v = s.videos[key];
+        return v ? [{ label, ...v }] : [];
+      })
     : s.videoPathname
       ? [{ label: "סרטון", pathname: s.videoPathname, size: s.videoSize ?? null }]
       : [];

@@ -25,10 +25,12 @@ export async function POST(request: Request) {
   const contact = clean(data.contact, 120);
   const r = isValidRef(data.r) ? data.r : "none";
 
-  const paths = Object.fromEntries(ANGLES.map(({ key }) => [key, clean(raw[key], 300)])) as Record<Angle, string>;
+  // לפחות זווית אחת חובה, השאר לא חובה. נתיב ריק = הזווית לא הועלתה.
+  const given = ANGLES.map(({ key }) => ({ key, path: clean(raw[key], 300) })).filter((v) => v.path);
 
   if (
-    !ANGLES.every(({ key }) => paths[key].startsWith("videos/")) ||
+    given.length === 0 ||
+    !given.every((v) => v.path.startsWith("videos/")) ||
     !(EXERCISES as readonly string[]).includes(exercise) ||
     (exercise === "אחר" && !exerciseOther) ||
     !load || !pain || !name || !contact ||
@@ -37,13 +39,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "missing fields" }, { status: 400 });
   }
 
-  // מוודא ששלושת הסרטונים באמת הועלו
-  const videos = {} as Record<Angle, SubmissionVideo>;
+  // מוודא שהסרטונים שנשלחו באמת הועלו
+  const videos: Partial<Record<Angle, SubmissionVideo>> = {};
   try {
     await Promise.all(
-      ANGLES.map(async ({ key }) => {
-        const meta = await head(paths[key]);
-        videos[key] = { pathname: paths[key], size: meta.size };
+      given.map(async ({ key, path }) => {
+        const meta = await head(path);
+        videos[key] = { pathname: path, size: meta.size };
       }),
     );
   } catch {

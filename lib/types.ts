@@ -6,7 +6,8 @@ export type Submission = {
   id: string;
   createdAt: string;
   r: string;
-  videos: Record<Angle, SubmissionVideo>;
+  /** 1 עד 3 זוויות */
+  videos: Partial<Record<Angle, SubmissionVideo>>;
   exercise: string;
   /** כשנבחר "אחר": איזה תרגיל (חסר בהגשות ישנות) */
   exerciseOther?: string;
