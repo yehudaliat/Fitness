@@ -335,7 +335,7 @@ export default function Landing({ hasExample, poster }: Props) {
               <li>כל הגוף בפריים.</li>
               <li>לפני הסט, צלמו חזרה אחת ובדקו שרואים את כפות הרגליים ואת הראש.</li>
               <li>פינה שקטה או שעה פחות עמוסה. אף אחד לא שם לב.</li>
-              <li>את הסרטונים רואים רק המאמן או כלי <span className="nowrap">ה-AI.</span></li>
+              <li>את הסרטון רואים רק המאמן או כלי AI לניתוח.</li>
             </ul>
           </div>
           <form onSubmit={onSubmit} onFocusCapture={onFormFocus} noValidate>
@@ -444,11 +444,11 @@ export default function Landing({ hasExample, poster }: Props) {
 
             <ul className="hint privacy-note bullet-list">
               <li><strong>מה אוספים:</strong> הסרטונים, התרגיל, תיאור הפציעה ופרטי הקשר, רק כדי לתת משוב.</li>
-              <li><strong>מי רואה:</strong> המאמן המלווה, וכלי AI לניתוח הסרטון.</li>
-              <li><strong>מה קורה אחר כך:</strong> לא מתפרסמים, לא משמשים לשום דבר אחר, ונמחקים עד 31/12/2026.</li>
+              <li><strong>מי רואה:</strong> רק המאמן או כלי AI לניתוח. אף אחד אחר.</li>
+              <li><strong>מה קורה אחר כך:</strong> לא מתפרסמים ולא משמשים לשום דבר אחר.</li>
             </ul>
             <p className="hint spots-note">מספר המקומות לבדיקה הראשונה מוגבל.</p>
-            <p className="hint" style={{ textAlign: "center" }}>רק המאמן רואה את הסרטון. הכל נמחק עד 31/12/2026.</p>
+            <p className="hint" style={{ textAlign: "center" }}>רק המאמן או כלי AI לניתוח רואים את הסרטון. הכל נמחק <span className="nowrap">עד 31/12/2026.</span></p>
 
             <button type="submit" className="btn" disabled={sending || !anyChosen} style={{ marginTop: 0 }}>
               {uploadingNow ? "מעלה את הסרטונים…" : sending ? "שולח…" : "שליחה לבדיקה"}
