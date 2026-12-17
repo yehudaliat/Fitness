@@ -1,5 +1,6 @@
 import { put } from "@vercel/blob";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { notifyNewLead } from "@/lib/notify";
 import { isValidRef } from "@/lib/ref";
 import { isPhoneValid } from "@/lib/phone";
 import type { Lead } from "@/lib/types";
@@ -33,6 +34,9 @@ export async function POST(request: Request) {
     contentType: "application/json",
     addRandomSuffix: false,
   });
+
+  // רק אחרי שהפנייה נשמרה. רץ אחרי שהתשובה נשלחה, ולא משפיע עליה גם אם נכשל.
+  after(() => notifyNewLead(r));
 
   return NextResponse.json({ ok: true });
 }
