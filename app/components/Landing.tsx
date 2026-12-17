@@ -380,6 +380,7 @@ export default function Landing({ hasExample, poster }: Props) {
                 </div>
               );
             })}
+            <p className="hint" style={{ marginTop: -10 }}>סט אחד, <span className="range" dir="ltr">10–30</span> שניות</p>
             <p className="hint" style={{ marginTop: -10 }}>מצלמת הטלפון, MP4 או MOV, עד 100MB לכל סרטון.</p>
 
             <div className="field">
@@ -447,6 +448,7 @@ export default function Landing({ hasExample, poster }: Props) {
               <li><strong>מה קורה אחר כך:</strong> לא מתפרסמים, לא משמשים לשום דבר אחר, ונמחקים עד 31/12/2026.</li>
             </ul>
             <p className="hint spots-note">מספר המקומות לבדיקה הראשונה מוגבל.</p>
+            <p className="hint" style={{ textAlign: "center" }}>רק המאמן רואה את הסרטון. הכל נמחק עד 31/12/2026.</p>
 
             <button type="submit" className="btn" disabled={sending || !anyChosen} style={{ marginTop: 0 }}>
               {uploadingNow ? "מעלה את הסרטונים…" : sending ? "שולח…" : "שליחה לבדיקה"}
